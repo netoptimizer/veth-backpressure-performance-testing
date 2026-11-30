@@ -13,8 +13,16 @@ The tests do two things:
 You do not need to run anything. [`RESULTS.md`](RESULTS.md) has the
 result of every test.
 
-Related kernel patch:
-`veth: order rx_notify_masked store before __napi_schedule()`
+Related kernel patches, `[PATCH net 0/3] veth: fix lost NAPI wakeup
+with threaded NAPI`, submitted to netdev:
+<https://lore.kernel.org/all/20261130094000.2022376-1-hawk@kernel.org/>
+
+- [Patch 2/3](https://lore.kernel.org/all/20261130094000.2022376-3-hawk@kernel.org/),
+  `veth: order rx_notify_masked store before __napi_schedule()`:
+  the fix in `__veth_xdp_flush()` (`flush-only` below).
+- [Patch 3/3](https://lore.kernel.org/all/20261130094000.2022376-4-hawk@kernel.org/),
+  `veth: order rx_notify_masked store in the veth_poll() re-arm path`:
+  the `veth_napi_schedule()` helper (`helper` below).
 
 ## The race
 

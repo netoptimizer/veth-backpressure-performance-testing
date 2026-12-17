@@ -77,6 +77,7 @@ are forwarded to `veth_bql_test.sh`:
 | `--tiny-flood`      | off     | Add 2nd UDP thread with min-size packets                 |
 | `--bql-min-limit N` | (none)  | Set DQL limit_min to N                                   |
 | `--hist`            | off     | Print bpftrace histograms (BQL inflight, NAPI work)      |
+| `--starve-napi SEC` | 0 (off) | Starve peer NAPI threads SEC s (>5), test dev_watchdog   |
 
 ## What It Measures
 
@@ -103,6 +104,12 @@ slows the consumer with iptables rules, and reports:
 
 # Custom fq_codel tuning
 .../veth_bql_test_virtme.sh --nrules 6000 --qdisc fq_codel --qdisc-opts 'target 2ms interval 20ms'
+
+# dev_watchdog recovery: starve the peer NAPI threads for 12s.
+# Expect "NETDEV WATCHDOG" and "veth backpressure stalled" lines and
+# traffic flowing again afterwards. Add --disable-microvm --force-9p
+# if the kernel hangs on microvm or the test hangs with a virtiofs root.
+.../veth_bql_test_virtme.sh --qdisc pfifo --nrules 0 --duration 30 --starve-napi 12
 ```
 
 ## Running Bare Metal (without virtme-ng)

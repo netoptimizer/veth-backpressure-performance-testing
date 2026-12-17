@@ -13,6 +13,9 @@
 #                   vng takes modules from the nearest lib/modules above
 #                   IMAGE, e.g. signed modules from 'make modules_install
 #                   INSTALL_MOD_PATH=vng-root' for MODULE_SIG_FORCE kernels.
+#   --disable-microvm
+#                   Boot a full q35 machine instead of vng's default microvm.
+#   --force-9p      Use 9p instead of virtiofs for the guest root filesystem.
 #   All other options are forwarded to veth_bql_test.sh (see --help there).
 #
 # Examples (run from kernel tree root):
@@ -23,15 +26,18 @@
 
 set -eu
 
-# Parse --verbose and --run (consumed here for vng, not forwarded).
-# --hist is forwarded to the inner test for bpftrace histogram output.
+# Parse --verbose, --run, --disable-microvm and --force-9p (consumed here for
+# vng, not forwarded). --hist is forwarded to the inner test for bpftrace
+# histogram output.
 ORIG_ARGS="$*"
 VERBOSE=""
 RUN_ARGS=()
+VNG_ARGS=()
 INNER_ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in
     --verbose) VERBOSE="--verbose"; shift ;;
+    --disable-microvm|--force-9p) VNG_ARGS+=("$1"); shift ;;
     --run)
         [ -f "${2:-}" ] || { echo "ERROR: --run needs a kernel image file" >&2; exit 1; }
         RUN_ARGS=(--run "$(readlink -f "$2")"); shift 2 ;;
@@ -105,7 +111,7 @@ echo "(VM is booting, please wait ~30s)"
 SERIAL_CONSOLE="earlycon=uart8250,io,0x2f8,115200"
 SERIAL_CONSOLE+=" console=uart8250,io,0x2f8,115200"
 set +e
-vng $VERBOSE "${RUN_ARGS[@]}" --cpus 4 --memory 2G \
+vng $VERBOSE "${RUN_ARGS[@]}" "${VNG_ARGS[@]}" --cpus 4 --memory 2G \
     --rwdir "$REPO_ROOT" \
     --append "panic=5 loglevel=4 $SERIAL_CONSOLE" \
     --qemu-opts="-serial file:$CONSOLELOG" \
